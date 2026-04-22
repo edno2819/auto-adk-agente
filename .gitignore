@@ -8,3 +8,11 @@ wheels/
 
 # Virtual environments
 .venv
+
+.pytest_cache
+
+.claude
+
+.env
+
+*gcp_credentials.json*
