@@ -10,11 +10,9 @@ O **Transpilador ADK** recebe um `schema.json` descrevendo as propriedades de um
 
 O transpilador em si é um **pipeline multi-agente** orquestrado com `SequentialAgent` + `LoopAgent` do próprio Google ADK — meta-uso intencional do framework. Determinismo onde possível (validação estrutural, probe de conectividade, escrita atômica); LLM onde agrega valor (feasibility, síntese de fluxo, geração de código, revisão).
 
-### Por que v2 é single-file
+### Estrutura do agente gerado
 
-A v1 gerava um projeto modular (pastas `tools/`, `flow/`, `guardrails/`, `tests/`) seguindo TDD: o `TestGenerator` produzia os testes primeiro e o `CodeGenerator` iterava até passarem. Funcionou, mas o custo em tokens era alto demais para um desafio técnico — cada geração consumia muitas chamadas apenas para montar o scaffolding e iterar sobre os testes antes de produzir código útil.
-
-A v2 mantém o mesmo pipeline multi-agente de **validação → design → geração → revisão**, mas consolida a saída em um único arquivo Python. Isso barateia a iteração e ainda entrega um agente executável com tools, guardrails e flow configurados — mais simples de validar ponta a ponta. A abordagem modular da v1 está preservada em `transpiler/output/clinica_lab_scheduler_v1/` como referência e volta na roadmap como modo `--modular` opcional.
+Gera um multi-agente de **validação → design → geração → revisão**, mas consolida a saída em um único arquivo Python. Isso barateia a iteração e ainda entrega um agente executável com tools, guardrails e flow configurados — mais simples de validar ponta a ponta. 
 
 ---
 
