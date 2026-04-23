@@ -19,6 +19,7 @@ from config.loader import AgentModelConfig, resolve_agent_config
 from transpiler.observability.callbacks import (
     make_after_agent_cb,
     make_after_model_cb,
+    make_before_agent_cb,
     make_before_model_cb,
 )
 from transpiler.observability.meta import MetaCollector
@@ -68,6 +69,7 @@ def build_llm_agent(
         description=description,
         tools=tools or [],
         output_key=output_key,
+        before_agent_callback=make_before_agent_cb(meta),
         before_model_callback=make_before_model_cb(meta),
         after_model_callback=make_after_model_cb(meta),
         after_agent_callback=make_after_agent_cb(meta, cfg.provider, cfg.model),

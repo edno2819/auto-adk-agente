@@ -8,17 +8,31 @@ from __future__ import annotations
 import time
 from typing import Any
 
+from transpiler.observability.console import log_stage_end, log_stage_start
 from transpiler.observability.meta import MetaCollector, MetaEntry
 
 
+def make_before_agent_cb(meta: MetaCollector):
+    """Log e stash do timestamp quando o LlmAgent começa a rodar.
+
+    Usamos `before_agent_callback` (do BaseAgent) porque fire uma única vez
+    por execução do agente, enquanto `before_model_callback` pode disparar
+    múltiplas vezes se houver chamadas ao modelo em sequência.
+    """
+
+    def _cb(callback_context):  # type: ignore[no-untyped-def]
+        agent = getattr(callback_context, "agent_name", "unknown")
+        callback_context.state[f"_t0_{agent}"] = time.perf_counter()
+        log_stage_start(agent)
+        return None
+
+    return _cb
+
+
 def make_before_model_cb(meta: MetaCollector):
-    """Stash timestamp por agente para calcular `duration_ms` no after_agent_callback."""
+    """No-op hoje — mantido como seam caso precisemos de metadata pré-modelo."""
 
     def _cb(callback_context, llm_request):  # type: ignore[no-untyped-def]
-        agent = getattr(callback_context, "agent_name", "unknown")
-        # state é um dict-like mutável durante a execução; persistimos por agente.
-        key = f"_t0_{agent}"
-        callback_context.state[key] = time.perf_counter()
         return None
 
     return _cb
@@ -62,9 +76,15 @@ def make_after_agent_cb(meta: MetaCollector, provider: str, model: str):
                 status="ok",
             )
         )
+        log_stage_end(agent, duration_ms, status="ok")
         return None
 
     return _cb
 
 
-__all__ = ["make_before_model_cb", "make_after_model_cb", "make_after_agent_cb"]
+__all__ = [
+    "make_before_agent_cb",
+    "make_before_model_cb",
+    "make_after_model_cb",
+    "make_after_agent_cb",
+]

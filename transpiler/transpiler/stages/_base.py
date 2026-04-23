@@ -14,6 +14,7 @@ from typing import Any, AsyncGenerator
 from google.adk.agents import BaseAgent
 from google.adk.events import Event, EventActions
 
+from transpiler.observability.console import log_stage_end, log_stage_start
 from transpiler.observability.meta import MetaCollector
 
 
@@ -30,6 +31,7 @@ class DeterministicStage(BaseAgent):
     async def _run_async_impl(  # type: ignore[override]
         self, ctx
     ) -> AsyncGenerator[Event, None]:
+        log_stage_start(self.name)
         t0 = time.perf_counter()
         try:
             delta = await self.execute(ctx)
@@ -41,6 +43,7 @@ class DeterministicStage(BaseAgent):
                 status="error",
                 error=f"{type(exc).__name__}: {exc}",
             )
+            log_stage_end(self.name, duration_ms, status="error")
             # Propaga — CLI mapeia a exceção para o exit code.
             raise
 
@@ -50,6 +53,7 @@ class DeterministicStage(BaseAgent):
             duration_ms=duration_ms,
             status="ok",
         )
+        log_stage_end(self.name, duration_ms, status="ok")
         yield Event(
             author=self.name,
             actions=EventActions(state_delta=delta or {}),

@@ -8,7 +8,54 @@ de todas as iterações do loop para o meta log).
 from __future__ import annotations
 
 import ast
+import re
 from typing import Any
+
+
+# Padrões proibidos — símbolos/assinaturas que NÃO existem em google-adk.
+# Se um desses aparecer no agent_code, força needs_refinement antes do Reviewer.
+_FORBIDDEN_PATTERNS: list[tuple[str, str]] = [
+    (r"\bLlmAgentEvent\b", "LlmAgentEvent does not exist in google-adk."),
+    (
+        r"event\.event_type\b",
+        "event.event_type does not exist. Use event.is_final_response() "
+        "and event.content.parts[*].function_call.",
+    ),
+    (
+        r"\brunner\.run_stream\(",
+        "runner.run_stream is not a real method. Use `async for event in "
+        "runner.run_async(user_id=..., session_id=..., new_message=...)`.",
+    ),
+    (
+        r"\bLlmAgent\.CallbackContext\b",
+        "LlmAgent.CallbackContext is not a real type. Callbacks should accept "
+        "plain `callback_context` with no type annotation.",
+    ),
+    (
+        r"from\s+google\.adk\.tools\.openapi_tool\.auth\s+import",
+        "Wrong import path. APIKey/APIKeyIn come from fastapi.openapi.models; "
+        "AuthCredential/AuthCredentialTypes come from "
+        "google.adk.auth.auth_credential.",
+    ),
+    (
+        r'llm_request\s*\[\s*["\']contents["\']\s*\]',
+        "llm_request is a Pydantic object, not a dict. Use "
+        "llm_request.contents (attribute access).",
+    ),
+    (
+        r"llm_request\.get\(",
+        "llm_request is a Pydantic object, not a dict. Use attribute access.",
+    ),
+]
+
+
+def _lint_agent_code(code: str) -> list[str]:
+    """Retorna lista de problemas detectados estaticamente no código gerado."""
+    issues: list[str] = []
+    for pattern, message in _FORBIDDEN_PATTERNS:
+        if re.search(pattern, code):
+            issues.append(message)
+    return issues
 
 from google.adk.agents.llm_agent import LlmAgent
 from pydantic import ValidationError
