@@ -25,19 +25,19 @@ agents:
     temperature: 0.3
 
   CodeGenerator:           # Stage 6 — código do agente gerado
-    provider: google
-    model: gemini-2.5-pro
+    provider: anthropic
+    model: claude-sonnet-4-6
     temperature: 0.1
 
   Reviewer:                # Stage 7 — checklist de qualidade
-    provider: google
-    model: gemini-2.5-pro
+    provider: anthropic
+    model: claude-sonnet-4-6
     temperature: 0.0
 
 fallbacks:
   CodeGenerator:
     provider: google
-    model: gemini-2.5-flash
+    model: gemini-2.5-pro
   Reviewer:
     provider: google
-    model: gemini-2.5-flash
+    model: gemini-2.5-pro
