@@ -1,0 +1,67 @@
+services:
+  api:
+    build:
+      context: ./scheduling_api
+      dockerfile: Dockerfile
+    image: adk-agentes/scheduling-api:local
+    container_name: scheduling-api
+    env_file:
+      - ./scheduling_api/.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+      DATABASE_URL: sqlite:////app/data/scheduling.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - scheduling_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - adk-net
+
+  mcp-rag:
+    build:
+      context: ./mcp_servers/rag
+      dockerfile: Dockerfile
+    image: adk-agentes/mcp-rag:local
+    container_name: mcp-rag
+    env_file:
+      - ./mcp_servers/rag/.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8002
+    ports:
+      - "8002:8002"
+    restart: unless-stopped
+    networks:
+      - adk-net
+
+  mcp-ocr:
+    build:
+      context: ./mcp_servers/ocr
+      dockerfile: Dockerfile
+    image: adk-agentes/mcp-ocr:local
+    container_name: mcp-ocr
+    env_file:
+      - ./mcp_servers/ocr/.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8001
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+    networks:
+      - adk-net
+
+volumes:
+  scheduling_data:
+
+networks:
+  adk-net:
+    driver: bridge

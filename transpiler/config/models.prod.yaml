@@ -1,0 +1,45 @@
+# Configuração de providers/modelos LLM por agente do pipeline do transpilador.
+#
+# Estrutura:
+#   default:   aplicado quando um agente não declara override em `agents:`.
+#   agents:    overrides por agente (chave = nome do agente no pipeline).
+#   fallbacks: provider/modelo alternativo quando o principal falha ou falta API key.
+#
+# Providers suportados: "anthropic" | "google".
+# API keys vêm de ANTHROPIC_API_KEY e GEMINI_API_KEY (ver .env.example).
+
+default:
+  provider: anthropic
+  model: claude-sonnet-4-6
+  temperature: 0.2
+
+agents:
+  adequacy_advisor:
+    provider: anthropic
+    model: claude-haiku-4-5-20251001
+    temperature: 0.1
+
+  use_case_architect:
+    provider: anthropic
+    model: claude-sonnet-4-6
+    temperature: 0.3
+
+  test_generator:
+    provider: anthropic
+    model: claude-sonnet-4-6
+    temperature: 0.2
+
+  code_generator:
+    provider: anthropic
+    model: claude-sonnet-4-6
+    temperature: 0.1
+
+  reviewer:
+    provider: anthropic
+    model: claude-sonnet-4-6
+    temperature: 0.1
+
+fallbacks:
+  code_generator:
+    provider: google
+    model: gemini-2.5-pro

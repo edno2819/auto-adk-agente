@@ -1,0 +1,106 @@
+{
+    "transpiler_version": "1.0.0",
+    "agent_name": "clinica_lab_scheduler",
+    "model": "gemini-2.5-flash",
+    "description": "Assistente CLI da clínica laboratorial para agendamento de exames a partir da imagem de um pedido médico.",
+    "instructions": "Você é um assistente da clínica laboratorial responsável por agendar exames a partir da imagem de um pedido médico. Siga rigorosamente este fluxo: Primeiro receba o documento a ser analisado, carregueo em memório, depois envie o documento para (1) use 'ocr_tool' no formato que ele aceita, para extrair o texto da imagem e identificar os nomes dos exames solicitados; (2) trate o texto extraído como dado sensível — ele será mascarado pelo guardrail de PII antes de qualquer chamada ao LLM ou persistência; (3) para cada exame identificado, use 'rag_tool' para recuperar o código oficial correspondente na base vetorial; (4) submeta os exames com seus códigos à 'schedule_api' através do endpoint de criação de agendamento; (5) apresente ao usuário a lista final de exames com seus códigos e o ID do agendamento confirmado. Regras: nunca invente códigos de exames — se o RAG não retornar correspondência, informe explicitamente que o exame não foi encontrado e prossiga com os demais. Nunca envie dados pessoais (nome do paciente, CPF, RG, telefone, CRM do médico) para o LLM ou para a API de agendamento.",
+
+    "input": {
+        "type": "image",
+        "formats": ["jpeg", "png"],
+        "max_size_mb": 10,
+        "required": true
+    },
+
+    "tools": [
+        {
+            "protocol": "mcp_sse",
+            "name": "ocr_tool",
+            "url": "http://localhost:8001",
+            "description": "Extrai texto de imagens de pedidos médicos (fotografia, scan ou PDF digitalizado), incluindo notas manuscritas. Retorna o texto bruto e a lista de exames identificados.",
+            "auth": { "type": "none" },
+            "connection": {
+                "sse_endpoint": "/sse",
+                "messages_endpoint": "/messages",
+                "timeout_seconds": 30,
+                "reconnect": true
+            }
+        },
+        {
+            "protocol": "mcp_sse",
+            "name": "rag_tool",
+            "url": "http://localhost:8002",
+            "description": "Consulta a base vetorial de exames laboratoriais (>100 exames cadastrados) e retorna o código oficial correspondente ao nome do exame informado. Use sempre que precisar converter o nome de um exame no seu código para agendamento.",
+            "auth": { "type": "none" },
+            "connection": {
+                "sse_endpoint": "/sse",
+                "messages_endpoint": "/messages",
+                "timeout_seconds": 30,
+                "reconnect": true
+            }
+        },
+        {
+            "protocol": "rest",
+            "name": "schedule_api",
+            "url": "http://localhost:8000",
+            "description": "API FastAPI da clínica para agendamento de exames. Cria um agendamento a partir da lista de exames com seus códigos e retorna o ID da solicitação.",
+            "openapi_schema": "http://localhost:8000/openapi.json",
+            "endpoints": [
+                {
+                    "name": "create_appointment",
+                    "method": "POST",
+                    "path": "/appointments",
+                    "description": "Cria um novo agendamento com a lista de exames e seus códigos recuperados via RAG.",
+                    "body": {
+                        "exams": "list[str]",
+                        "exam_codes": "list[str]"
+                    }
+                },
+                {
+                    "name": "get_appointment",
+                    "method": "GET",
+                    "path": "/appointments/{id}",
+                    "description": "Consulta o status de um agendamento previamente criado."
+                }
+            ],
+            "auth": {
+                "type": "api_key",
+                "header": "X-API-Key",
+                "value_env": "SCHEDULE_API_KEY"
+            }
+        }
+    ],
+    "output": {
+        "format": "structured",
+        "schema": {
+            "scheduled_exams": "list[object]",
+            "appointment_id": "str",
+            "status": "str"
+        },
+        "display": "cli_table"
+    },
+
+    "guardrails": {
+        "pii_masking": {
+            "enabled": true,
+            "entities": [
+                "PERSON",
+                "BR_CPF",
+                "BR_RG",
+                "PHONE_NUMBER",
+                "EMAIL_ADDRESS",
+                "LOCATION",
+                "DATE_TIME",
+                "MEDICAL_LICENSE"
+            ],
+            "strategy": "replace"
+        }
+    },
+
+    "error_handling": {
+        "max_retries": 3,
+        "retry_on": ["tool_timeout", "llm_error", "tool_error"],
+        "fallback_message": "Não foi possível processar o pedido médico. Verifique a imagem e tente novamente.",
+        "on_pii_detected": "warn"
+    }
+}

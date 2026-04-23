@@ -1,0 +1,40 @@
+# Git
+.git
+.gitignore
+
+# Python artifacts
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Virtual envs
+venv
+.venv
+env
+.env                   # segredos nunca entram na imagem
+!.env.example
+
+# Output local
+output/
+
+# IDE
+.vscode
+.idea
+*.swp
+
+# Docs internos que não precisam ir pra imagem
+README*copy*.md
+fluxo.svg
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Meta do Claude Code
+.claude/

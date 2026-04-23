@@ -1,0 +1,43 @@
+# Configuração de providers/modelos LLM por agente do pipeline do transpilador.
+#
+# Estrutura:
+#   default:   aplicado quando um agente não declara override em `agents:`.
+#   agents:    overrides por agente (chave = LlmAgent(name=...) exato).
+#   fallbacks: provider/modelo alternativo quando o principal falha ou falta API key.
+#
+# Providers suportados: "anthropic" | "google".
+# API keys vêm de ANTHROPIC_API_KEY e GOOGLE_API_KEY (ver .env.example).
+
+default:
+  provider: google
+  model: gemini-2.5-flash
+  temperature: 0.2
+
+agents:
+  FeasibilityAnalyst:      # Stage 4 — veredicto viável/inviável
+    provider: google
+    model: gemini-2.5-pro
+    temperature: 0.0
+
+  FlowSynthesizer:         # Stage 5 — fluxo verbal passo a passo
+    provider: google
+    model: gemini-2.5-pro
+    temperature: 0.3
+
+  CodeGenerator:           # Stage 6 — código do agente gerado
+    provider: google
+    model: gemini-2.5-pro
+    temperature: 0.1
+
+  Reviewer:                # Stage 7 — checklist de qualidade
+    provider: google
+    model: gemini-2.5-pro
+    temperature: 0.0
+
+fallbacks:
+  CodeGenerator:
+    provider: google
+    model: gemini-2.5-flash
+  Reviewer:
+    provider: google
+    model: gemini-2.5-flash
