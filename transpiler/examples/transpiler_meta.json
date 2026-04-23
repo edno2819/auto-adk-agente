@@ -1,0 +1,144 @@
+{
+  "agent_name": "clinica_lab_scheduler",
+  "generation_attempts": 0,
+  "max_iterations_reached": false,
+  "totals": {
+    "tokens_in": 23304,
+    "tokens_out": 4154,
+    "duration_ms": 82121
+  },
+  "stages": [
+    {
+      "agent": "Preflight",
+      "file": "",
+      "provider": "",
+      "model": "",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "retries": 0,
+      "duration_ms": 1,
+      "status": "ok",
+      "error": ""
+    },
+    {
+      "agent": "ToolDiscovery",
+      "file": "",
+      "provider": "",
+      "model": "",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "retries": 0,
+      "duration_ms": 251,
+      "status": "ok",
+      "error": ""
+    },
+    {
+      "agent": "FeasibilityAnalyst",
+      "file": "",
+      "provider": "google",
+      "model": "gemini-2.5-pro",
+      "tokens_in": 2879,
+      "tokens_out": 89,
+      "retries": 0,
+      "duration_ms": 13768,
+      "status": "ok",
+      "error": ""
+    },
+    {
+      "agent": "FeasibilityGate",
+      "file": "",
+      "provider": "",
+      "model": "",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "retries": 0,
+      "duration_ms": 0,
+      "status": "ok",
+      "error": ""
+    },
+    {
+      "agent": "FlowSynthesizer",
+      "file": "",
+      "provider": "google",
+      "model": "gemini-2.5-pro",
+      "tokens_in": 2998,
+      "tokens_out": 281,
+      "retries": 0,
+      "duration_ms": 10546,
+      "status": "ok",
+      "error": ""
+    },
+    {
+      "agent": "FlowSynthGate",
+      "file": "",
+      "provider": "",
+      "model": "",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "retries": 0,
+      "duration_ms": 0,
+      "status": "ok",
+      "error": ""
+    },
+    {
+      "agent": "CodeGenerator",
+      "file": "",
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "tokens_in": 6016,
+      "tokens_out": 3759,
+      "retries": 0,
+      "duration_ms": 55189,
+      "status": "ok",
+      "error": ""
+    },
+    {
+      "agent": "CodeGenerationCollect",
+      "file": "",
+      "provider": "",
+      "model": "",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "retries": 0,
+      "duration_ms": 3,
+      "status": "ok",
+      "error": ""
+    },
+    {
+      "agent": "Reviewer",
+      "file": "",
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "tokens_in": 11411,
+      "tokens_out": 25,
+      "retries": 0,
+      "duration_ms": 2353,
+      "status": "ok",
+      "error": ""
+    },
+    {
+      "agent": "ReviewerGate",
+      "file": "",
+      "provider": "",
+      "model": "",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "retries": 0,
+      "duration_ms": 0,
+      "status": "ok",
+      "error": ""
+    },
+    {
+      "agent": "Writer",
+      "file": "",
+      "provider": "",
+      "model": "",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "retries": 0,
+      "duration_ms": 10,
+      "status": "ok",
+      "error": ""
+    }
+  ]
+}

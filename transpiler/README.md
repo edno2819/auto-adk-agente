@@ -95,7 +95,8 @@ Logs são consolidados em `transpiler_meta.json` do output (com totais agregados
 
 - **Docker** >= 24.0 e **Docker Compose** >= 2.20
 - **Python** 3.12 (fixo para compatibilidade com Google ADK e Presidio)
-- Chave de API do Google (Gemini) — necessária para rodar o agente
+- Chave de API do Google (Gemini) e Anthropc — necessária para rodar o agente
+- Chave de API da Antropick — necessária para rodar o agente
 
 ---
 
@@ -256,7 +257,7 @@ A inicialização valida que as API keys dos providers configurados estão prese
 - **Qualidade por etapa**: modelos diferentes se saem melhor em tarefas diferentes (design vs. código vs. checklist).
 - **Custo/latência**: Haiku para tarefas simples, Sonnet para código complexo.
 - **Resiliência**: fallback automático se um provider estiver indisponível.
-- **Transparência**: `transpiler_meta.json` registra qual provider/modelo gerou cada arquivo — auditabilidade requerida pelo desafio.
+- **Transparência**: `transpiler_meta.json` registra qual provider/modelo gerou cada arquivo e .
 
 ---
 
